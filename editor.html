@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RichCMS — Editor</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .sidebar { width: 220px; flex-shrink: 0; background: var(--bg-primary); border-right: 0.5px solid var(--border-light); overflow-y: auto; padding: 16px 0; }
+    .sb-section { padding: 0 14px; margin-bottom: 20px; }
+    .sb-label { font-size: 10px; font-weight: 500; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+    .mod-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-md); cursor: grab; border: 0.5px solid var(--border-light); background: var(--bg-secondary); margin-bottom: 6px; transition: border-color 0.15s; }
+    .mod-item:hover { border-color: var(--border-mid); }
+    .mod-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+    .mod-name { font-size: 12px; font-weight: 500; }
+    .mod-desc { font-size: 10px; color: var(--text-tertiary); margin-top: 1px; }
+    .drag-hint { font-size: 10px; color: var(--text-tertiary); text-align: center; padding: 8px; border: 0.5px dashed var(--border-light); border-radius: var(--radius-md); }
+    .pg-link { font-size: 12px; padding: 6px 8px; border-radius: var(--radius-md); color: var(--text-secondary); cursor: pointer; display: block; text-decoration: none; }
+    .pg-link:hover { background: var(--bg-secondary); }
+    .pg-link.active { background: var(--bg-secondary); color: var(--text-primary); font-weight: 500; border: 0.5px solid var(--border-light); }
+
+    .canvas-area { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .canvas-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 16px; align-self: flex-start; }
+    .page-frame { width: 100%; max-width: 700px; background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; }
+    .block { position: relative; border-bottom: 0.5px solid var(--border-light); }
+    .block:last-child { border-bottom: none; }
+    .block:hover .block-actions { opacity: 1; }
+    .block-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; z-index: 10; }
+    .b-btn { font-size: 10px; padding: 3px 8px; border-radius: 4px; border: 0.5px solid var(--border-mid); background: var(--bg-primary); color: var(--text-secondary); cursor: pointer; }
+    .b-btn:hover { background: var(--bg-secondary); }
+
+    .hero-block { background: var(--bg-secondary); padding: 36px 28px; text-align: center; }
+    .hero-tag-b { display: inline-block; font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 20px; background: var(--blue-bg); color: var(--blue-text); margin-bottom: 10px; }
+    .hero-title-b { font-size: 24px; font-weight: 500; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .hero-sub-b { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+    .hero-cta-b { display: inline-block; font-size: 12px; font-weight: 500; padding: 9px 22px; border-radius: var(--radius-md); background: var(--text-primary); color: var(--bg-primary); }
+    .hero-img-b { margin: 18px auto 0; width: 260px; height: 120px; border-radius: var(--radius-lg); background: var(--bg-tertiary); border: 0.5px dashed var(--border-mid); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-tertiary); }
+
+    .hs-block { padding: 22px 28px; }
+    .blk-lbl { font-size: 10px; font-weight: 500; color: var(--text-tertiary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .hs-area { position: relative; background: var(--bg-secondary); border-radius: var(--radius-lg); border: 0.5px solid var(--border-light); height: 160px; display: flex; align-items: center; justify-content: center; }
+    .hs-dot { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--text-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .hs-dot::after { content: '+'; color: var(--bg-primary); font-size: 14px; }
+
+    .spec-block { padding: 22px 28px; }
+    .spec-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    .spec-c { border: 0.5px solid var(--border-light); border-radius: var(--radius-md); padding: 12px; }
+    .spec-v { font-size: 20px; font-weight: 500; }
+    .spec-u { font-size: 12px; color: var(--text-secondary); }
+    .spec-k { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+
+    .compare-block { padding: 22px 28px; }
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .cmp-head { font-size: 11px; font-weight: 500; color: var(--text-secondary); padding: 8px 10px; background: var(--bg-secondary); border-radius: var(--radius-md); text-align: center; }
+    .cmp-head.feat { background: var(--blue-bg); color: var(--blue-text); }
+    .cmp-cell { font-size: 12px; padding: 7px 10px; border-bottom: 0.5px solid var(--border-light); text-align: center; color: var(--text-primary); }
+    .cmp-cell.lbl { text-align: left; color: var(--text-secondary); }
+
+    .banner-block { padding: 22px 28px; }
+    .lifestyle-banner { border-radius: var(--radius-lg); background: var(--bg-secondary); border: 0.5px solid var(--border-light); padding: 24px; display: flex; align-items: center; gap: 24px; }
+    .banner-text { flex: 1; }
+    .banner-eye { font-size: 10px; font-weight: 500; color: var(--blue-text); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .banner-hl { font-size: 17px; font-weight: 500; letter-spacing: -0.3px; margin-bottom: 5px; }
+    .banner-body { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+    .banner-img { width: 120px; height: 88px; border-radius: var(--radius-md); background: var(--bg-tertiary); border: 0.5px dashed var(--border-mid); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-tertiary); flex-shrink: 0; }
+
+    .add-block { margin: 14px 28px; border: 0.5px dashed var(--border-light); border-radius: var(--radius-md); padding: 11px; text-align: center; font-size: 12px; color: var(--text-tertiary); cursor: pointer; transition: border-color 0.15s; }
+    .add-block:hover { border-color: var(--border-mid); color: var(--text-secondary); }
+
+    .right-panel { width: 230px; flex-shrink: 0; background: var(--bg-primary); border-left: 0.5px solid var(--border-light); overflow-y: auto; padding: 16px; }
+    .rp-section { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 0.5px solid var(--border-light); }
+    .rp-section:last-child { border-bottom: none; }
+    .rp-title { font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 10px; }
+    .field-lbl { font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; margin-top: 8px; }
+    .field-inp { width: 100%; font-size: 12px; padding: 6px 8px; border-radius: var(--radius-md); border: 0.5px solid var(--border-light); background: var(--bg-secondary); color: var(--text-primary); }
+    .field-inp:focus { outline: none; border-color: var(--border-strong); }
+    .pt-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+    .pt-name { font-size: 12px; }
+    .st-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .st-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .st-text { font-size: 12px; display: flex; align-items: center; gap: 6px; }
+    .st-val { font-size: 12px; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <a href="index.html" class="logo">rich<span>cms</span></a>
+      <div class="bc">
+        <a href="dashboard.html">Dashboard</a>
+        <span>›</span><b>Samsung QLED 85"</b>
+        <span>›</span><b>A+ Page</b>
+      </div>
+    </div>
+    <nav class="topbar-nav">
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="editor.html" class="nav-item active">Editor</a>
+      <a href="review.html" class="nav-item">Review</a>
+    </nav>
+    <div class="topbar-right">
+      <button class="btn" onclick="toast('Draft saved.')">Save draft</button>
+      <button class="btn primary" onclick="submitForReview()">Submit for review</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="sidebar">
+      <div class="sb-section">
+        <div class="sb-label">Modules</div>
+        <div class="mod-item"><div class="mod-icon" style="background:var(--blue-bg);">🖼</div><div><div class="mod-name">Lifestyle banner</div><div class="mod-desc">Hero image + copy</div></div></div>
+        <div class="mod-item"><div class="mod-icon" style="background:var(--amber-bg);">📍</div><div><div class="mod-name">Hotspots</div><div class="mod-desc">Interactive callouts</div></div></div>
+        <div class="mod-item"><div class="mod-icon" style="background:var(--red-bg);">▶</div><div><div class="mod-name">Video embed</div><div class="mod-desc">MP4, YouTube, Vimeo</div></div></div>
+        <div class="mod-item"><div class="mod-icon" style="background:var(--green-bg);">⊞</div><div><div class="mod-name">Comparison table</div><div class="mod-desc">Model side-by-side</div></div></div>
+        <div class="mod-item"><div class="mod-icon" style="background:var(--bg-secondary);">◈</div><div><div class="mod-name">Spec highlights</div><div class="mod-desc">Key stats grid</div></div></div>
+        <div class="mod-item"><div class="mod-icon" style="background:var(--blue-bg);">⊟</div><div><div class="mod-name">360° viewer</div><div class="mod-desc">Spin & explore</div></div></div>
+        <div class="drag-hint">Drag modules onto canvas →</div>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">Pages</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <span class="pg-link active">A+ Page (active)</span>
+          <span class="pg-link">Mobile variant</span>
+          <span class="pg-link">Spanish (ES)</span>
+          <span class="pg-link" style="color:var(--text-tertiary);">+ Add variant</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-area">
+      <div class="canvas-label">Canvas · 700px max-width · A+ Page</div>
+      <div class="page-frame">
+
+        <div class="block hero-block">
+          <div class="block-actions">
+            <button class="b-btn">↕ move</button>
+            <button class="b-btn" onclick="toast('Hero block settings opened.')">✎ edit</button>
+            <button class="b-btn" onclick="toast('Block removed.')">✕</button>
+          </div>
+          <div class="hero-tag-b">New 2024</div>
+          <div class="hero-title-b">Samsung QLED 85"</div>
+          <div class="hero-sub-b">Quantum Dot technology · 144Hz · Neural Quantum Processor</div>
+          <div class="hero-cta-b">Shop now</div>
+          <div class="hero-img-b">Drop product image here</div>
+        </div>
+
+        <div class="block hs-block">
+          <div class="block-actions">
+            <button class="b-btn">↕ move</button>
+            <button class="b-btn" onclick="toast('New hotspot added.')">+ hotspot</button>
+            <button class="b-btn" onclick="toast('Block removed.')">✕</button>
+          </div>
+          <div class="blk-lbl">Interactive hotspots</div>
+          <div class="hs-area">
+            <span style="font-size:11px;color:var(--text-tertiary);">Product image with hotspots</span>
+            <div class="hs-dot" style="top:28%;left:28%;" title="Quantum Dot Panel"></div>
+            <div class="hs-dot" style="top:56%;left:58%;" title="144Hz Display"></div>
+            <div class="hs-dot" style="top:22%;left:64%;" title="Neural Processor"></div>
+          </div>
+        </div>
+
+        <div class="block spec-block">
+          <div class="block-actions">
+            <button class="b-btn">↕ move</button>
+            <button class="b-btn" onclick="toast('Spec added.')">+ spec</button>
+            <button class="b-btn" onclick="toast('Block removed.')">✕</button>
+          </div>
+          <div class="blk-lbl">Spec highlights</div>
+          <div class="spec-grid">
+            <div class="spec-c"><div class="spec-v">144<span class="spec-u">Hz</span></div><div class="spec-k">Refresh rate</div></div>
+            <div class="spec-c"><div class="spec-v">85<span class="spec-u">"</span></div><div class="spec-k">Screen size</div></div>
+            <div class="spec-c"><div class="spec-v">4K</div><div class="spec-k">Resolution</div></div>
+          </div>
+        </div>
+
+        <div class="block compare-block">
+          <div class="block-actions">
+            <button class="b-btn">↕ move</button>
+            <button class="b-btn" onclick="toast('Column added.')">+ column</button>
+            <button class="b-btn" onclick="toast('Block removed.')">✕</button>
+          </div>
+          <div class="blk-lbl">Comparison table</div>
+          <div class="cmp-grid">
+            <div class="cmp-head lbl" style="background:transparent;"></div>
+            <div class="cmp-head">QLED Q80C</div>
+            <div class="cmp-head feat">QLED Q90D ✦</div>
+            <div class="cmp-cell lbl">Resolution</div><div class="cmp-cell">4K UHD</div><div class="cmp-cell">4K UHD</div>
+            <div class="cmp-cell lbl">Refresh rate</div><div class="cmp-cell">60Hz</div><div class="cmp-cell">144Hz</div>
+            <div class="cmp-cell lbl">Dolby Atmos</div><div class="cmp-cell" style="color:var(--green-text);">✓</div><div class="cmp-cell" style="color:var(--green-text);">✓</div>
+            <div class="cmp-cell lbl">Gaming hub</div><div class="cmp-cell" style="color:var(--text-tertiary);">—</div><div class="cmp-cell" style="color:var(--green-text);">✓</div>
+          </div>
+        </div>
+
+        <div class="block banner-block">
+          <div class="block-actions">
+            <button class="b-btn">↕ move</button>
+            <button class="b-btn" onclick="toast('Banner settings opened.')">✎ edit</button>
+            <button class="b-btn" onclick="toast('Block removed.')">✕</button>
+          </div>
+          <div class="blk-lbl">Lifestyle banner</div>
+          <div class="lifestyle-banner">
+            <div class="banner-text">
+              <div class="banner-eye">Immersive experience</div>
+              <div class="banner-hl">Designed for the way you live</div>
+              <div class="banner-body">Ambient Mode blends into your décor. Cinema mode adapts brightness automatically.</div>
+            </div>
+            <div class="banner-img">Lifestyle image</div>
+          </div>
+        </div>
+
+        <div class="add-block" onclick="toast('Module picker opened — drag a module from the left panel.')">+ Add module</div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="rp-section">
+        <div class="rp-title">Selected — Hero block</div>
+        <div class="field-lbl">Section title</div>
+        <input class="field-inp" value="Samsung QLED 85&quot;" />
+        <div class="field-lbl">Subtitle</div>
+        <input class="field-inp" value="Quantum Dot · 144Hz" />
+        <div class="field-lbl">CTA label</div>
+        <input class="field-inp" value="Shop now" />
+      </div>
+      <div class="rp-section">
+        <div class="rp-title">Publish targets</div>
+        <div class="pt-row"><div class="pt-name">Amazon A+</div><button class="tog on" onclick="this.classList.toggle('on')"><div class="tog-dot"></div></button></div>
+        <div class="pt-row"><div class="pt-name">Mercado Livre</div><button class="tog on" onclick="this.classList.toggle('on')"><div class="tog-dot"></div></button></div>
+        <div class="pt-row"><div class="pt-name">Shopify</div><button class="tog" onclick="this.classList.toggle('on')"><div class="tog-dot"></div></button></div>
+        <div class="pt-row"><div class="pt-name">Walmart</div><button class="tog" onclick="this.classList.toggle('on')"><div class="tog-dot"></div></button></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-title">Status</div>
+        <div class="st-row"><div class="st-text"><div class="st-dot" style="background:var(--amber-text);"></div>Draft</div><div class="st-val">Unsaved</div></div>
+        <div class="st-row"><div class="st-text">Blocks</div><div class="st-val">5 / 10</div></div>
+        <div class="st-row"><div class="st-text">Variants</div><div class="st-val">3</div></div>
+        <div class="st-row"><div class="st-text">Last saved</div><div class="st-val">2m ago</div></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-title">AI assist</div>
+        <div style="font-size:11px;color:var(--text-tertiary);line-height:1.6;margin-bottom:8px;">Generate copy, suggest layouts, or optimize for platform requirements.</div>
+        <button class="btn" style="width:100%;font-size:12px;justify-content:center;" onclick="toast('AI generating copy for lifestyle banner...')">Generate copy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var _t;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(_t); _t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function submitForReview() {
+  toast('Submitted for review — reviewers notified.');
+  setTimeout(() => { window.location.href = 'review.html'; }, 1200);
+}
+</script>
+</body>
+</html>

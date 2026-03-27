@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RichCMS — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <a href="index.html" class="logo">rich<span>cms</span></a>
+    <nav class="topbar-nav">
+      <a href="dashboard.html" class="nav-item active">Dashboard</a>
+      <a href="editor.html" class="nav-item">Editor</a>
+      <a href="review.html" class="nav-item">Review</a>
+    </nav>
+    <div class="topbar-right">
+      <div class="avatar">AR</div>
+      <a href="editor.html" class="btn primary">+ New project</a>
+    </div>
+  </div>
+
+  <div class="body">
+    <nav class="left-nav">
+      <div class="nav-section">
+        <div class="nav-label">Workspace</div>
+        <div class="ws-item"><div class="ws-dot" style="background:#378ADD;"></div>Samsung LATAM</div>
+        <div class="ws-item"><div class="ws-dot" style="background:#1D9E75;"></div>LG Electronics</div>
+        <div class="ws-item"><div class="ws-dot" style="background:#D4537E;"></div>Sony Brasil</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Views</div>
+        <a href="dashboard.html" class="nav-link active">All projects</a>
+        <a href="dashboard.html" class="nav-link">My projects</a>
+        <a href="dashboard.html" class="nav-link">Shared with me</a>
+        <a href="dashboard.html" class="nav-link">Archived</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Queue</div>
+        <a href="review.html" class="nav-link">Pending review <span class="nav-badge">3</span></a>
+        <a href="dashboard.html" class="nav-link">Scheduled <span class="nav-badge info">5</span></a>
+        <a href="dashboard.html" class="nav-link">Failed publishes</a>
+      </div>
+    </nav>
+
+    <main class="main">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;">
+        <div>
+          <div class="page-title">All projects</div>
+          <div class="page-sub">Samsung LATAM workspace · 18 projects</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" onclick="toast('Export started — check your email.')">Export all</button>
+          <a href="editor.html" class="btn primary">+ New project</a>
+        </div>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-card"><div class="metric-label">Total projects</div><div class="metric-value">18</div><div class="metric-delta delta-up">+3 this month</div></div>
+        <div class="metric-card"><div class="metric-label">Live pages</div><div class="metric-value">11</div><div class="metric-delta delta-up">↑ 2 this week</div></div>
+        <div class="metric-card"><div class="metric-label">Avg. engagement</div><div class="metric-value">68%</div><div class="metric-delta delta-up">↑ 4% vs last mo.</div></div>
+        <div class="metric-card"><div class="metric-label">Pending reviews</div><div class="metric-value">3</div><div class="metric-delta delta-dn">2 overdue</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-group">
+          <button class="filter-pill active" onclick="filter(this,'all')">All</button>
+          <button class="filter-pill" onclick="filter(this,'live')">Live</button>
+          <button class="filter-pill" onclick="filter(this,'draft')">Draft</button>
+          <button class="filter-pill" onclick="filter(this,'review')">In review</button>
+          <input class="search-box" placeholder="Search projects..." oninput="search(this.value)" />
+        </div>
+      </div>
+
+      <div class="projects-grid" id="grid">
+
+        <a href="editor.html" class="project-card" data-status="live" data-name="samsung qled 85">
+          <div class="card-thumb">
+            <div class="mini-thumb"><div class="mbar dk" style="width:60%;"></div><div class="mbar" style="width:90%;"></div><div class="mrow"><div class="mblk" style="width:48%;height:26px;"></div><div class="mblk" style="width:48%;height:26px;"></div></div><div class="mbar" style="width:75%;"></div></div>
+            <span class="badge live" style="position:absolute;top:8px;right:8px;">Live</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Samsung QLED 85" A+ Page</div>
+            <div class="card-brand">Samsung LATAM · TV & Display</div>
+            <div class="card-meta"><div class="plat-dots"><span class="plat-badge live">Amazon</span><span class="plat-badge live">Mercado L.</span></div><div class="card-date">Mar 20</div></div>
+          </div>
+          <div class="card-footer"><div class="card-stat"><b>2.4k</b> hotspot clicks</div><span class="icon-btn">Edit →</span></div>
+        </a>
+
+        <a href="review.html" class="project-card" data-status="review" data-name="galaxy s25 ultra">
+          <div class="card-thumb">
+            <div class="mini-thumb"><div class="mbar dk" style="width:80%;"></div><div class="mrow"><div class="mblk" style="flex:1;height:38px;"></div></div><div class="mbar" style="width:55%;"></div></div>
+            <span class="badge review" style="position:absolute;top:8px;right:8px;">In review</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Galaxy S25 Ultra PDP</div>
+            <div class="card-brand">Samsung LATAM · Mobile</div>
+            <div class="card-meta"><div class="plat-dots"><span class="plat-badge live">Amazon</span><span class="plat-badge">Shopify</span></div><div class="card-date">Mar 24</div></div>
+          </div>
+          <div class="card-footer"><div class="card-stat"><b>Awaiting</b> approval</div><span class="icon-btn">Review →</span></div>
+        </a>
+
+        <a href="editor.html" class="project-card" data-status="live" data-name="neo qled 8k">
+          <div class="card-thumb">
+            <div class="mini-thumb"><div class="mrow"><div class="mblk" style="flex:1;height:44px;"></div></div><div class="mbar" style="width:70%;"></div><div class="mrow"><div class="mblk" style="width:30%;height:14px;"></div><div class="mblk" style="width:30%;height:14px;"></div><div class="mblk" style="width:30%;height:14px;"></div></div></div>
+            <span class="badge live" style="position:absolute;top:8px;right:8px;">Live</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Neo QLED 8K brand story</div>
+            <div class="card-brand">Samsung LATAM · TV & Display</div>
+            <div class="card-meta"><div class="plat-dots"><span class="plat-badge live">Amazon</span><span class="plat-badge live">Walmart</span><span class="plat-badge live">Mercado L.</span></div><div class="card-date">Mar 10</div></div>
+          </div>
+          <div class="card-footer"><div class="card-stat"><b>5.1k</b> video plays</div><span class="icon-btn">Edit →</span></div>
+        </a>
+
+        <a href="editor.html" class="project-card" data-status="draft" data-name="soundbar q990d">
+          <div class="card-thumb" style="background:var(--bg-tertiary);">
+            <span style="font-size:11px;color:var(--text-tertiary);">No preview yet</span>
+            <span class="badge draft" style="position:absolute;top:8px;right:8px;">Draft</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Soundbar Q990D launch</div>
+            <div class="card-brand">Samsung LATAM · Audio</div>
+            <div class="card-meta"><div class="plat-dots"><span class="plat-badge">Amazon</span><span class="plat-badge">Shopify</span></div><div class="card-date">Mar 26</div></div>
+          </div>
+          <div class="card-footer"><div class="card-stat"><b>3/10</b> modules done</div><span class="icon-btn">Edit →</span></div>
+        </a>
+
+        <a href="editor.html" class="project-card" data-status="live" data-name="family hub fridge">
+          <div class="card-thumb">
+            <div class="mini-thumb"><div class="mbar dk" style="width:50%;"></div><div class="mrow"><div class="mblk" style="width:55%;height:32px;"></div><div class="mblk" style="flex:1;height:32px;"></div></div><div class="mbar" style="width:80%;"></div></div>
+            <span class="badge live" style="position:absolute;top:8px;right:8px;">Live</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Family Hub Fridge content</div>
+            <div class="card-brand">Samsung LATAM · Appliances</div>
+            <div class="card-meta"><div class="plat-dots"><span class="plat-badge live">Mercado L.</span></div><div class="card-date">Feb 28</div></div>
+          </div>
+          <div class="card-footer"><div class="card-stat"><b>890</b> spec interactions</div><span class="icon-btn">Edit →</span></div>
+        </a>
+
+        <a href="editor.html" class="project-card" data-status="draft" data-name="galaxy tab s10">
+          <div class="card-thumb" style="background:var(--bg-tertiary);">
+            <span style="font-size:11px;color:var(--text-tertiary);">No preview yet</span>
+            <span class="badge draft" style="position:absolute;top:8px;right:8px;">Draft</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Galaxy Tab S10 FE content</div>
+            <div class="card-brand">Samsung LATAM · Mobile</div>
+            <div class="card-meta"><div class="plat-dots"><span class="plat-badge">Amazon</span></div><div class="card-date">Mar 25</div></div>
+          </div>
+          <div class="card-footer"><div class="card-stat"><b>1/10</b> modules done</div><span class="icon-btn">Edit →</span></div>
+        </a>
+
+      </div>
+
+      <div class="activity-panel">
+        <div class="panel-card">
+          <div class="panel-head"><div class="panel-title">Recent activity</div></div>
+          <div class="act-item"><div class="act-av">LM</div><div><div class="act-main"><b>Lucas M.</b> published <b>Neo QLED 8K</b> to Walmart</div><div class="act-time">2 hours ago</div></div></div>
+          <div class="act-item"><div class="act-av">AR</div><div><div class="act-main"><b>Ana R.</b> submitted <b>Galaxy S25 Ultra</b> for review</div><div class="act-time">5 hours ago</div></div></div>
+          <div class="act-item"><div class="act-av">JP</div><div><div class="act-main"><b>João P.</b> added 2 hotspots to <b>QLED 85"</b></div><div class="act-time">Yesterday, 4:12 PM</div></div></div>
+          <div class="act-item"><div class="act-av">LM</div><div><div class="act-main"><b>Lucas M.</b> created <b>Soundbar Q990D</b> from template</div><div class="act-time">Yesterday, 11:30 AM</div></div></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-head"><div class="panel-title">Publish queue</div></div>
+          <div class="q-item"><div><div class="q-name">Galaxy S25 Ultra</div><div class="q-sub">Awaiting approval</div></div><div class="q-time" style="color:var(--amber-text);">Due today</div></div>
+          <div class="q-item"><div><div class="q-name">Soundbar Q990D</div><div class="q-sub">Amazon · Shopify</div></div><div class="q-time">Apr 1</div></div>
+          <div class="q-item"><div><div class="q-name">Galaxy Tab S10 FE</div><div class="q-sub">Amazon</div></div><div class="q-time">Apr 5</div></div>
+          <div class="q-item"><div><div class="q-name">QLED 85" — ES variant</div><div class="q-sub">Mercado Livre</div></div><div class="q-time">Apr 8</div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function filter(el, status) {
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.project-card').forEach(c => {
+    c.style.display = (status === 'all' || c.dataset.status === status) ? '' : 'none';
+  });
+}
+function search(val) {
+  const q = val.toLowerCase();
+  document.querySelectorAll('.project-card').forEach(c => {
+    c.style.display = c.dataset.name.includes(q) ? '' : 'none';
+  });
+}
+var _t;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(_t); _t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

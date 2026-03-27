@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RichCMS — MVP Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .landing { max-width: 560px; width: 100%; padding: 48px 24px; }
+    .brand { font-size: 22px; font-weight: 500; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .brand span { color: var(--text-secondary); font-weight: 400; }
+    .tagline { font-size: 14px; color: var(--text-secondary); margin-bottom: 36px; line-height: 1.6; }
+    .screen-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+    .screen-card { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-lg); text-decoration: none; color: inherit; transition: border-color 0.15s; }
+    .screen-card:hover { border-color: var(--border-strong); }
+    .sc-left { display: flex; align-items: center; gap: 14px; }
+    .sc-icon { width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .sc-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+    .sc-desc { font-size: 11px; color: var(--text-tertiary); }
+    .sc-arrow { font-size: 16px; color: var(--text-tertiary); }
+    .divider { height: 0.5px; background: var(--border-light); margin: 24px 0; }
+    .proto-note { font-size: 11px; color: var(--text-tertiary); line-height: 1.7; }
+    .proto-note b { color: var(--text-secondary); font-weight: 500; }
+  </style>
+</head>
+<body>
+<div class="landing">
+  <div class="brand">rich<span>cms</span></div>
+  <div class="tagline">A content management system for building interactive rich product experiences — A+ pages, hotspot viewers, spec highlights, comparison tables — and publishing them across e-commerce platforms.</div>
+
+  <div class="screen-list">
+    <a href="dashboard.html" class="screen-card">
+      <div class="sc-left">
+        <div class="sc-icon" style="background:var(--bg-secondary);">⊞</div>
+        <div>
+          <div class="sc-title">1. Project dashboard</div>
+          <div class="sc-desc">Manage all projects, filter by status, view activity & publish queue</div>
+        </div>
+      </div>
+      <div class="sc-arrow">→</div>
+    </a>
+    <a href="editor.html" class="screen-card">
+      <div class="sc-left">
+        <div class="sc-icon" style="background:var(--blue-bg);">✎</div>
+        <div>
+          <div class="sc-title">2. Content editor</div>
+          <div class="sc-desc">Drag-and-drop module builder with publish target toggles and AI assist</div>
+        </div>
+      </div>
+      <div class="sc-arrow">→</div>
+    </a>
+    <a href="review.html" class="screen-card">
+      <div class="sc-left">
+        <div class="sc-icon" style="background:var(--amber-bg);">✓</div>
+        <div>
+          <div class="sc-title">3. Review & approval</div>
+          <div class="sc-desc">Reviewer view with inline annotations, checklist, and approval decisions</div>
+        </div>
+      </div>
+      <div class="sc-arrow">→</div>
+    </a>
+  </div>
+
+  <div class="divider"></div>
+  <div class="proto-note">
+    <b>Navigation:</b> Each screen has a top nav bar linking to all three screens. Breadcrumbs take you back to the dashboard. Buttons and actions trigger toast feedback or navigate to the relevant next screen.<br><br>
+    <b>Interactive elements:</b> Filter pills and search on the dashboard, checklist in the review screen, platform toggles in the editor, and tab switching in the review panel all work live.
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RichCMS — Review</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .prog-bar { height: 3px; background: var(--bg-secondary); flex-shrink: 0; }
+    .prog-fill { height: 100%; background: var(--amber-text); transition: width 0.3s; }
+
+    .lp { width: 215px; flex-shrink: 0; background: var(--bg-primary); border-right: 0.5px solid var(--border-light); display: flex; flex-direction: column; }
+    .lp-hd { padding: 14px 14px 10px; border-bottom: 0.5px solid var(--border-light); }
+    .lp-t { font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 2px; }
+    .lp-s { font-size: 10px; color: var(--text-tertiary); }
+    .checklist { flex: 1; overflow-y: auto; padding: 10px 8px; }
+    .cs-sec { margin-bottom: 12px; }
+    .cs-lbl { font-size: 10px; font-weight: 500; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 6px; margin-bottom: 5px; }
+    .ci { display: flex; align-items: center; gap: 8px; padding: 6px 6px; border-radius: var(--radius-md); cursor: pointer; user-select: none; }
+    .ci:hover { background: var(--bg-secondary); }
+    .cbox { width: 16px; height: 16px; border-radius: 4px; border: 0.5px solid var(--border-mid); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .cbox.done { background: var(--text-primary); border-color: transparent; }
+    .cbox.done::after { content: ''; display: block; width: 4px; height: 7px; border-right: 1.5px solid var(--bg-primary); border-bottom: 1.5px solid var(--bg-primary); transform: rotate(45deg) translate(-1px,-1px); }
+    .cbox.flag { background: var(--red-bg); border-color: rgba(163,45,45,0.4); }
+    .cbox.flag::after { content: '!'; font-size: 10px; font-weight: 500; color: var(--red-text); }
+    .ct { font-size: 12px; flex: 1; }
+    .ct.done { color: var(--text-tertiary); text-decoration: line-through; }
+    .lp-ft { padding: 12px 14px; border-top: 0.5px solid var(--border-light); }
+    .prog-lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px; }
+    .mini-track { height: 4px; background: var(--bg-secondary); border-radius: 2px; }
+    .mini-fill { height: 100%; border-radius: 2px; background: var(--text-primary); transition: width 0.3s; }
+
+    .preview-area { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .preview-tb { width: 100%; max-width: 640px; display: flex; align-items: center; justify-content: space-between; }
+    .dv-tog { display: flex; background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-md); padding: 2px; }
+    .dv-btn { font-size: 11px; padding: 4px 12px; border-radius: 6px; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; }
+    .dv-btn.active { background: var(--bg-secondary); color: var(--text-primary); font-weight: 500; }
+
+    .pv-frame { width: 100%; max-width: 640px; background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: visible; }
+    .pv-block { position: relative; border-bottom: 0.5px solid var(--border-light); }
+    .pv-block:last-child { border-bottom: none; }
+    .pv-block.flagged { border-left: 3px solid rgba(163,45,45,0.5); }
+    .pv-block.appr { border-left: 3px solid rgba(59,109,17,0.4); }
+
+    .annotation { position: absolute; right: -200px; top: 12px; width: 185px; background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-md); padding: 9px; z-index: 5; }
+    .annotation.ok-note { border-color: rgba(59,109,17,0.35); }
+    .annotation.flag-note { border-color: rgba(163,45,45,0.35); }
+    .ann-hd { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .ann-av { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 500; flex-shrink: 0; }
+    .ann-name { font-size: 11px; font-weight: 500; }
+    .ann-time { font-size: 10px; color: var(--text-tertiary); margin-left: auto; }
+    .ann-text { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+    .ann-tag { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 4px; margin-top: 5px; }
+    .ann-tag.flag { background: var(--red-bg); color: var(--red-text); }
+    .ann-tag.ok { background: var(--green-bg); color: var(--green-text); }
+
+    .spec-g { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; }
+    .spec-c { border: 0.5px solid var(--border-light); border-radius: var(--radius-md); padding: 11px; }
+    .spec-v { font-size: 17px; font-weight: 500; }
+    .spec-u { font-size: 11px; color: var(--text-secondary); }
+    .spec-k { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+
+    .rv-right { width: 270px; flex-shrink: 0; background: var(--bg-primary); border-left: 0.5px solid var(--border-light); display: flex; flex-direction: column; }
+    .rp-tabs { display: flex; border-bottom: 0.5px solid var(--border-light); }
+    .rp-tab { flex: 1; font-size: 12px; padding: 10px; text-align: center; cursor: pointer; color: var(--text-secondary); border: none; background: transparent; border-bottom: 2px solid transparent; }
+    .rp-tab.active { color: var(--text-primary); font-weight: 500; border-bottom-color: var(--text-primary); }
+    .rp-body { flex: 1; overflow-y: auto; padding: 14px; }
+    .thread-block { padding: 10px; background: var(--bg-secondary); border-radius: var(--radius-md); margin-bottom: 6px; }
+    .thread-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .t-av { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 500; flex-shrink: 0; }
+    .t-name { font-size: 12px; font-weight: 500; }
+    .t-time { font-size: 10px; color: var(--text-tertiary); margin-left: auto; }
+    .t-ref { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 4px; background: var(--bg-tertiary); color: var(--text-tertiary); border: 0.5px solid var(--border-light); margin-bottom: 5px; }
+    .t-text { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .thread-reply { padding: 7px 10px; margin-left: 12px; border-left: 2px solid var(--border-light); margin-bottom: 4px; }
+    .resolve-btn { font-size: 10px; color: var(--green-text); cursor: pointer; border: none; background: transparent; padding: 0; margin-top: 4px; }
+
+    .ci-area { padding: 12px 14px; border-top: 0.5px solid var(--border-light); }
+    .blk-sel { font-size: 11px; padding: 4px 8px; border-radius: var(--radius-md); border: 0.5px solid var(--border-light); background: var(--bg-secondary); color: var(--text-primary); margin-bottom: 8px; width: 100%; }
+    .c-box { width: 100%; font-size: 12px; padding: 7px 8px; border-radius: var(--radius-md); border: 0.5px solid var(--border-light); background: var(--bg-secondary); color: var(--text-primary); resize: none; height: 56px; margin-bottom: 8px; }
+    .c-box:focus { outline: none; border-color: var(--border-strong); }
+    .ca { display: flex; gap: 6px; }
+    .ca-btn { font-size: 11px; padding: 5px 10px; border-radius: var(--radius-md); border: 0.5px solid var(--border-mid); background: transparent; color: var(--text-secondary); cursor: pointer; }
+    .ca-btn.primary { background: var(--text-primary); color: var(--bg-primary); border-color: transparent; flex: 1; }
+    .ca-btn.warn { border-color: rgba(163,45,45,0.4); color: var(--red-text); }
+
+    .dec-area { padding: 14px; border-top: 0.5px solid var(--border-light); }
+    .dec-lbl { font-size: 11px; color: var(--text-tertiary); margin-bottom: 10px; }
+    .dec-btns { display: flex; flex-direction: column; gap: 6px; }
+    .d-btn { font-size: 12px; padding: 9px; border-radius: var(--radius-md); border: 0.5px solid var(--border-mid); background: transparent; color: var(--text-primary); cursor: pointer; font-weight: 500; text-align: center; }
+    .d-btn.approve { background: var(--text-primary); color: var(--bg-primary); border-color: transparent; }
+    .d-btn.request { border-color: rgba(163,45,45,0.4); color: var(--red-text); }
+
+    .rv-info-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 0.5px solid var(--border-light); }
+    .rv-info-row:last-child { border-bottom: none; }
+    .rv-info-k { font-size: 11px; color: var(--text-tertiary); }
+    .rv-info-v { font-size: 11px; }
+    .reviewer-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 0.5px solid var(--border-light); }
+    .rv-av2 { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 500; flex-shrink: 0; }
+    .rv-name { font-size: 12px; }
+    .rv-role { font-size: 10px; color: var(--text-tertiary); }
+    .rv-st { font-size: 10px; padding: 2px 8px; border-radius: 20px; }
+    .rv-ok { background: var(--green-bg); color: var(--green-text); }
+    .rv-fl { background: var(--red-bg); color: var(--red-text); }
+    .rv-pn { background: var(--bg-secondary); color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <a href="index.html" class="logo">rich<span>cms</span></a>
+      <div class="bc">
+        <a href="dashboard.html">Dashboard</a>
+        <span>›</span><b>Galaxy S25 Ultra PDP</b>
+      </div>
+      <span class="badge review">In review</span>
+    </div>
+    <nav class="topbar-nav">
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="editor.html" class="nav-item">Editor</a>
+      <a href="review.html" class="nav-item active">Review</a>
+    </nav>
+    <div class="topbar-right">
+      <span style="font-size:11px;color:var(--text-tertiary);">Due today · 2 of 3 done</span>
+      <button class="btn danger" onclick="requestChanges()">Request changes</button>
+      <button class="btn success" onclick="approvePublish()">Approve &amp; publish</button>
+    </div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:66%;"></div></div>
+
+  <div class="body">
+    <div class="lp">
+      <div class="lp-hd">
+        <div class="lp-t">Review checklist</div>
+        <div class="lp-s" id="cl-sub">6 of 9 items checked</div>
+      </div>
+      <div class="checklist">
+        <div class="cs-sec">
+          <div class="cs-lbl">Content</div>
+          <div class="ci" onclick="toggleCI(this)"><div class="cbox done"></div><div class="ct done">Product title accurate</div></div>
+          <div class="ci" onclick="toggleCI(this)"><div class="cbox done"></div><div class="ct done">Hero image uploaded</div></div>
+          <div class="ci" onclick="toggleCI(this)"><div class="cbox flag"></div><div class="ct">Copy matches brand voice</div></div>
+          <div class="ci" onclick="toggleCI(this)"><div class="cbox done"></div><div class="ct done">Specs verified vs. datasheet</div></div>
+        </div>
+        <div class="cs-sec">
+          <div class="cs-lbl">Platform</div>
+          <div class="ci" onclick="toggleCI(this)"><div class="cbox done"></div><div class="ct done">Amazon A+ requirements met</div></div>
+          <div class="ci" onclick="toggleCI(this)"><div class="cbox"></div><div class="ct">Shopify image dimensions</div></div>
+          <div class="ci" onclick="toggleCI(this)"><div class="cbox done"></div><div class="ct done">Mobile variant reviewed</div></div>
+        </div>
+        <div class="cs-sec">
+          <div class="cs-lbl">Legal</div>
+          <div class="ci" onclick="toggleCI(this)"><div class="cbox flag"></div><div class="ct">Disclaimer text present</div></div>
+          <div class="ci" onclick="toggleCI(this)"><div class="cbox"></div><div class="ct">Pricing claims approved</div></div>
+        </div>
+      </div>
+      <div class="lp-ft">
+        <div class="prog-lbl"><span>Progress</span><span id="rv-pct">67%</span></div>
+        <div class="mini-track"><div class="mini-fill" id="rv-bar" style="width:67%;"></div></div>
+      </div>
+    </div>
+
+    <div class="preview-area">
+      <div class="preview-tb">
+        <div class="dv-tog">
+          <button class="dv-btn active" onclick="setDevice(this,'desktop')">Desktop</button>
+          <button class="dv-btn" onclick="setDevice(this,'mobile')">Mobile</button>
+        </div>
+        <span style="font-size:11px;color:var(--text-tertiary);">Shopper view · Amazon A+</span>
+        <a href="editor.html" style="font-size:11px;color:#185fa5;text-decoration:none;">← Back to editor</a>
+      </div>
+
+      <div class="pv-frame" id="pv-frame">
+        <div class="pv-block appr" style="position:relative;">
+          <div style="background:var(--bg-secondary);padding:26px;text-align:center;">
+            <div style="display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;background:var(--blue-bg);color:var(--blue-text);margin-bottom:8px;">New 2025</div>
+            <div style="font-size:19px;font-weight:500;margin-bottom:5px;">Galaxy S25 Ultra</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Titanium frame. 200MP camera. Galaxy AI built in.</div>
+          </div>
+          <div class="annotation ok-note">
+            <div class="ann-hd"><div class="ann-av" style="background:var(--blue-bg);color:var(--blue-text);">LM</div><div class="ann-name">Lucas M.</div><div class="ann-time">2h ago</div></div>
+            <div class="ann-text">Hero copy is on-brief. Approved.</div>
+            <div class="ann-tag ok">Approved</div>
+          </div>
+        </div>
+
+        <div class="pv-block" style="position:relative;padding:20px 24px;">
+          <div style="font-size:10px;font-weight:500;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Interactive hotspots</div>
+          <div style="background:var(--bg-secondary);border-radius:var(--radius-lg);height:130px;position:relative;display:flex;align-items:center;justify-content:center;border:0.5px solid var(--border-light);">
+            <span style="font-size:11px;color:var(--text-tertiary);">Product image with 2 hotspots</span>
+            <div style="position:absolute;width:20px;height:20px;border-radius:50%;background:var(--text-primary);display:flex;align-items:center;justify-content:center;top:28%;left:30%;"><span style="color:var(--bg-primary);font-size:13px;">+</span></div>
+            <div style="position:absolute;width:20px;height:20px;border-radius:50%;background:var(--text-primary);display:flex;align-items:center;justify-content:center;top:56%;left:60%;"><span style="color:var(--bg-primary);font-size:13px;">+</span></div>
+          </div>
+        </div>
+
+        <div class="pv-block flagged" style="position:relative;padding:20px 24px;">
+          <div style="font-size:10px;font-weight:500;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Spec highlights</div>
+          <div class="spec-g">
+            <div class="spec-c"><div class="spec-v">200<span class="spec-u">MP</span></div><div class="spec-k">Main camera</div></div>
+            <div class="spec-c"><div class="spec-v">5000<span class="spec-u">mAh</span></div><div class="spec-k">Battery</div></div>
+            <div class="spec-c"><div class="spec-v">6.9<span class="spec-u">"</span></div><div class="spec-k">Display</div></div>
+          </div>
+          <div class="annotation flag-note">
+            <div class="ann-hd"><div class="ann-av" style="background:var(--red-bg);color:var(--red-text);">AR</div><div class="ann-name">Ana R.</div><div class="ann-time">1h ago</div></div>
+            <div class="ann-text">Battery spec needs a regional disclaimer per legal guidelines.</div>
+            <div class="ann-tag flag">Needs fix</div>
+          </div>
+        </div>
+
+        <div class="pv-block" style="padding:20px 24px;">
+          <div style="font-size:10px;font-weight:500;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Video embed</div>
+          <div style="background:var(--bg-secondary);border-radius:var(--radius-lg);height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0.5px dashed var(--border-mid);">
+            <div style="width:30px;height:30px;border-radius:50%;border:0.5px solid var(--border-mid);display:flex;align-items:center;justify-content:center;"><div style="width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:9px solid var(--text-secondary);margin-left:2px;"></div></div>
+            <span style="font-size:11px;color:var(--text-tertiary);">Galaxy S25 Ultra — Official film</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rv-right">
+      <div class="rp-tabs">
+        <button class="rp-tab active" onclick="rvTab(this,'rv-c')">Comments</button>
+        <button class="rp-tab" onclick="rvTab(this,'rv-d')">Details</button>
+        <button class="rp-tab" onclick="rvTab(this,'rv-h')">History</button>
+      </div>
+
+      <div class="rp-body" id="rv-c">
+        <div style="margin-bottom:14px;">
+          <div class="thread-block">
+            <div class="thread-hd"><div class="t-av" style="background:var(--red-bg);color:var(--red-text);">AR</div><div class="t-name">Ana R.</div><div class="t-time">1h ago</div></div>
+            <div class="t-ref">Spec highlights</div>
+            <div class="t-text">Battery spec needs a regional disclaimer per legal guidelines.</div>
+          </div>
+          <div class="thread-reply">
+            <div class="thread-hd" style="margin-bottom:3px;"><div class="t-av" style="width:18px;height:18px;font-size:8px;background:var(--blue-bg);color:var(--blue-text);">JP</div><div class="t-name" style="font-size:11px;">João P.</div></div>
+            <div class="t-text" style="font-size:11px;">On it — will add by EOD.</div>
+          </div>
+          <button class="resolve-btn" onclick="resolveThread(this)">Mark as resolved</button>
+        </div>
+        <div class="thread-block">
+          <div class="thread-hd"><div class="t-av" style="background:var(--blue-bg);color:var(--blue-text);">LM</div><div class="t-name">Lucas M.</div><div class="t-time">2h ago</div></div>
+          <div class="t-ref">Hero block</div>
+          <div class="t-text">Hero copy is tight and on-brief. Approved from my side.</div>
+        </div>
+      </div>
+
+      <div class="rp-body" id="rv-d" style="display:none;">
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:500;color:var(--text-secondary);margin-bottom:8px;">Submission info</div>
+          <div class="rv-info-row"><div class="rv-info-k">Submitted by</div><div class="rv-info-v">Ana R.</div></div>
+          <div class="rv-info-row"><div class="rv-info-k">Submitted</div><div class="rv-info-v">Mar 24, 10:41 AM</div></div>
+          <div class="rv-info-row"><div class="rv-info-k">Due date</div><div class="rv-info-v" style="color:var(--red-text);">Today, 5:00 PM</div></div>
+          <div class="rv-info-row"><div class="rv-info-k">Platforms</div><div class="rv-info-v">Amazon · Shopify</div></div>
+          <div class="rv-info-row"><div class="rv-info-k">Blocks</div><div class="rv-info-v">7 modules</div></div>
+        </div>
+        <div style="font-size:11px;font-weight:500;color:var(--text-secondary);margin-bottom:8px;">Reviewers</div>
+        <div class="reviewer-row"><div class="rv-av2" style="background:var(--green-bg);color:var(--green-text);">LM</div><div style="flex:1;"><div class="rv-name">Lucas M.</div><div class="rv-role">Brand lead</div></div><div class="rv-st rv-ok">Approved</div></div>
+        <div class="reviewer-row"><div class="rv-av2" style="background:var(--red-bg);color:var(--red-text);">AR</div><div style="flex:1;"><div class="rv-name">Ana R.</div><div class="rv-role">Legal</div></div><div class="rv-st rv-fl">Changes needed</div></div>
+        <div class="reviewer-row"><div class="rv-av2" style="background:var(--bg-secondary);color:var(--text-secondary);">CM</div><div style="flex:1;"><div class="rv-name">Carlos M.</div><div class="rv-role">Platform ops</div></div><div class="rv-st rv-pn">Pending</div></div>
+      </div>
+
+      <div class="rp-body" id="rv-h" style="display:none;">
+        <div style="display:flex;flex-direction:column;">
+          <div style="display:flex;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border-light);"><div style="font-size:10px;color:var(--text-tertiary);min-width:64px;">Today 10:11</div><div style="font-size:12px;color:var(--text-secondary);">Ana R. flagged spec block</div></div>
+          <div style="display:flex;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border-light);"><div style="font-size:10px;color:var(--text-tertiary);min-width:64px;">Today 09:48</div><div style="font-size:12px;color:var(--text-secondary);">Lucas M. approved hero block</div></div>
+          <div style="display:flex;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border-light);"><div style="font-size:10px;color:var(--text-tertiary);min-width:64px;">Yesterday</div><div style="font-size:12px;color:var(--text-secondary);">Ana R. submitted for review</div></div>
+          <div style="display:flex;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border-light);"><div style="font-size:10px;color:var(--text-tertiary);min-width:64px;">Mar 24</div><div style="font-size:12px;color:var(--text-secondary);">João P. added video embed</div></div>
+          <div style="display:flex;gap:10px;padding:10px 0;"><div style="font-size:10px;color:var(--text-tertiary);min-width:64px;">Mar 23</div><div style="font-size:12px;color:var(--text-secondary);">Project created from template</div></div>
+        </div>
+      </div>
+
+      <div class="ci-area">
+        <select class="blk-sel"><option>Entire page</option><option>Hero block</option><option selected>Spec highlights</option><option>Video embed</option><option>Hotspots</option></select>
+        <textarea class="c-box" placeholder="Leave a comment or flag an issue..."></textarea>
+        <div class="ca">
+          <button class="ca-btn warn" onclick="toast('Issue flagged — creator notified.')">Flag issue</button>
+          <button class="ca-btn primary" onclick="toast('Comment posted.')">Post comment</button>
+        </div>
+      </div>
+
+      <div class="dec-area">
+        <div class="dec-lbl">Your decision</div>
+        <div class="dec-btns">
+          <button class="d-btn approve" onclick="approvePublish()">Approve page</button>
+          <button class="d-btn request" onclick="requestChanges()">Request changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var _t;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(_t); _t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+function toggleCI(item) {
+  const box = item.querySelector('.cbox'), txt = item.querySelector('.ct');
+  if (box.classList.contains('done')) { box.classList.remove('done'); txt.classList.remove('done'); }
+  else if (box.classList.contains('flag')) { box.classList.remove('flag'); }
+  else { box.classList.add('done'); txt.classList.add('done'); }
+  updateProg();
+}
+function updateProg() {
+  const total = document.querySelectorAll('.ci').length;
+  const done = document.querySelectorAll('.cbox.done').length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('rv-pct').textContent = pct + '%';
+  document.getElementById('rv-bar').style.width = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('cl-sub').textContent = done + ' of ' + total + ' items checked';
+}
+function rvTab(el, id) {
+  document.querySelectorAll('.rp-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['rv-c','rv-d','rv-h'].forEach(i => {
+    const el2 = document.getElementById(i);
+    if (el2) el2.style.display = i === id ? '' : 'none';
+  });
+}
+function resolveThread(btn) {
+  const t = btn.closest('.thread-block') ? btn.closest('div') : btn.parentElement;
+  btn.textContent = 'Resolved ✓'; btn.style.color = 'var(--text-tertiary)'; btn.disabled = true;
+  toast('Thread resolved.');
+}
+function setDevice(el, mode) {
+  document.querySelectorAll('.dv-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const f = document.getElementById('pv-frame');
+  f.style.maxWidth = mode === 'mobile' ? '375px' : '640px';
+}
+function approvePublish() {
+  toast('Page approved! Scheduling publish to Amazon & Shopify...');
+  setTimeout(() => { window.location.href = 'dashboard.html'; }, 1600);
+}
+function requestChanges() {
+  toast('Changes requested — creator has been notified.');
+  setTimeout(() => { window.location.href = 'editor.html'; }, 1600);
+}
+</script>
+</body>
+</html>
